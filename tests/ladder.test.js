@@ -335,4 +335,18 @@ describe('collector endpoint', async () => {
     assert.deepEqual(await ok.json(), { done: true });
     delete process.env.TEST_LADDER_SECRET;
   });
+
+  it("tells the scheduled job what went wrong, but not a caller without the secret", async () => {
+    process.env.TEST_LADDER_SECRET = SECRET;
+    const dbError = Object.assign(new Error('canceling statement due to statement timeout'), { code: '57014' });
+    const failing = cronPost('TEST_LADDER_SECRET', () => ({}), async () => { throw dbError; });
+    const request = (auth) => new Request('https://site/api/collect-ladder', { method: 'POST', headers: auth ? { authorization: auth } : {} });
+    const res = await failing(request(`Bearer ${SECRET}`));
+    assert.equal(res.status, 500);
+    assert.match((await res.json()).detail, /statement timeout — code 57014/);
+    const denied = await failing(request());
+    assert.equal(denied.status, 401);
+    assert.equal((await denied.json()).detail, undefined);
+    delete process.env.TEST_LADDER_SECRET;
+  });
 });

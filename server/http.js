@@ -60,9 +60,18 @@ export function cronPost(secretName, getServices, handler) {
       if (!sameSecret(token, secret)) throw new HttpError(401, 'Not allowed');
       return json(200, await handler(getServices()));
     } catch (err) {
-      return failure(err);
+      if (err instanceof HttpError) return failure(err);
+      // Only the secret holder (the scheduled job) gets here, so show what went wrong in its log.
+      console.error(err);
+      return json(500, { error: 'Something went wrong', detail: describe(err) });
     }
   };
+}
+
+/** A short description of an unexpected error, including a database error's code and hint. */
+function describe(err) {
+  const parts = [err?.message ?? String(err), err?.code && `code ${err.code}`, err?.details, err?.hint];
+  return parts.filter(Boolean).join(' — ').slice(0, 500);
 }
 
 /**

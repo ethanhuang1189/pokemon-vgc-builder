@@ -54,8 +54,18 @@ export function createLadderCollector({ store, showdown, formatId, now = () => D
     for (const [i, r] of results.entries()) {
       if (r?.error) console.warn(`Skipping replay ${todo[i].id}: ${r.error.message}`);
     }
-    const rows = tried.filter(r => r.replay).flatMap(r => ladderEntries(r.replay));
-    return { downloaded: tried.length - failed.length, skipped: failed.length, rows, unfinished };
+    const rows = [];
+    let unreadable = 0;
+    for (const { replay } of tried) {
+      if (!replay) continue;
+      try {
+        rows.push(...ladderEntries(replay));
+      } catch (err) {
+        unreadable += 1;
+        console.warn(`Skipping replay ${replay.id}: couldn't read it (${err.message})`);
+      }
+    }
+    return { downloaded: tried.length - failed.length - unreadable, skipped: failed.length + unreadable, rows, unfinished };
   }
 
   return {

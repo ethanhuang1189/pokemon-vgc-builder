@@ -26,7 +26,10 @@ jobs:
           SECRET: ${{ secrets.LADDER_CRON_SECRET }}
         run: |
           for i in 1 2 3 4 5; do
-            result=$(curl -fsS -X POST -H "Authorization: Bearer $SECRET" --max-time 90 "$URL")
+            if ! result=$(curl -sS --fail-with-body -X POST -H "Authorization: Bearer $SECRET" --max-time 90 "$URL"); then
+              echo "Call $i failed: $result"
+              exit 1
+            fi
             echo "$result"
             if echo "$result" | grep -q '"done":true'; then exit 0; fi
           done
