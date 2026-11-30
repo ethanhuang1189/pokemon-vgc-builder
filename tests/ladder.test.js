@@ -234,12 +234,50 @@ describe('collector', () => {
     assert.deepEqual([...store.rows.keys()].sort(), eligible(showdown.replays));
   });
 
-  it('resumes after Showdown fails mid-scan without losing a page', async () => {
-    let failing = true;
-    const showdown = fakeShowdown(ladder(200), { failOn: id => failing && id === 'r100' });
+  it('retries a replay that fails once, losing nothing', async () => {
+    const failed = new Set();
+    const showdown = fakeShowdown(ladder(200), { failOn: id => id === 'r100' && !failed.has(id) && failed.add(id) });
     const store = memoryStore();
     const run = collector(showdown, store, { maxPages: 10 });
+    const result = await run.run();
+    assert.equal(result.done, true);
+    assert.equal(result.skipped, 0);
+    assert.deepEqual([...store.rows.keys()].sort(), eligible(showdown.replays));
+  });
+
+  it('skips a replay that keeps failing instead of stalling the scan', async () => {
+    const showdown = fakeShowdown(ladder(200), { failOn: id => id === 'r100' });
+    const store = memoryStore();
+    const run = collector(showdown, store, { maxPages: 10 });
+    const result = await run.run();
+    assert.equal(result.done, true);
+    assert.equal(result.skipped, 1);
+    assert.deepEqual([...store.rows.keys()].sort(), eligible(showdown.replays).filter(k => k !== 'r100#p1'));
+  });
+
+  it('skips a broken replay even when it is the only one to read on its page', async () => {
+    const replays = ladder(200);
+    const showdown = fakeShowdown(replays, { failOn: id => id === 'r100' });
+    const store = memoryStore();
+    const run = collector(showdown, store, { maxPages: 10 });
+    // Every other replay on r100's page is already saved.
+    const others = eligible(replays).filter(k => k !== 'r100#p1').map(k => replays.find(r => `${r.id}#p1` === k));
+    await store.saveEntries(others.flatMap(r => ladderEntries(r)));
+    const result = await run.run();
+    assert.equal(result.done, true);
+    assert.equal(result.skipped, 1);
+  });
+
+  it('fails without losing its place while Showdown is down, then resumes', async () => {
+    let failing = false;
+    const showdown = fakeShowdown(ladder(200), { failOn: () => failing });
+    const store = memoryStore();
+    const run = collector(showdown, store, { maxPages: 1 });
+    await run.run();
+    const cursor = store.state.scan_cursor;
+    failing = true;
     await assert.rejects(run.run(), /Showdown down/);
+    assert.equal(store.state.scan_cursor, cursor);
     failing = false;
     while (!(await run.run()).done);
     assert.deepEqual([...store.rows.keys()].sort(), eligible(showdown.replays));
@@ -248,15 +286,29 @@ describe('collector', () => {
   it('stops at the time budget and keeps its place', async () => {
     let clock = 0;
     const showdown = fakeShowdown(ladder(300));
+    const search = showdown.searchFormat;
+    showdown.searchFormat = (...args) => { clock += 400; return search(...args); };
     const store = memoryStore();
-    const run = createLadderCollector({
-      store, showdown, formatId: 'f', budgetMs: 1000, maxPages: 100,
-      now: () => (clock += 400), // each check moves the clock on
-    });
+    const run = createLadderCollector({ store, showdown, formatId: 'f', budgetMs: 1000, maxPages: 100, now: () => clock });
     const first = await run.run();
     assert.equal(first.done, false);
     assert.ok(first.pages >= 1 && first.pages < 7);
     assert.notEqual(store.state.scan_cursor, null);
+  });
+
+  it('starts no downloads after the time budget, and the next runs pick up the rest', async () => {
+    let clock = 0;
+    const showdown = fakeShowdown(ladder(300));
+    const fetchReplay = showdown.fetchReplay;
+    showdown.fetchReplay = (id) => { clock += 100; return fetchReplay(id); };
+    const store = memoryStore();
+    const run = createLadderCollector({ store, showdown, formatId: 'f', budgetMs: 1000, maxPages: 100, now: () => clock });
+    const first = await run.run();
+    assert.equal(first.done, false);
+    assert.ok(showdown.calls.fetch <= 10 + 4, 'stopped downloading at the deadline');
+    let runs = 1;
+    while (!(await run.run()).done) assert.ok(++runs < 100, 'keeps making progress');
+    assert.deepEqual([...store.rows.keys()].sort(), eligible(showdown.replays));
   });
 });
 

@@ -30,21 +30,38 @@ async function mapLimit(items, limit, fn) {
  * `pauseMs` waits between search pages, to go easy on Showdown during long backfills.
  */
 export function createLadderCollector({ store, showdown, formatId, now = () => Date.now(), budgetMs = 45_000, maxPages = MAX_PAGES_PER_RUN, pauseMs = 0 }) {
-  /** The 1500+ players' rows from these search entries; a replay that's gone gives none. */
-  async function collect(entries) {
+  /**
+   * The 1500+ players' rows from these search entries; a replay that's gone gives none.
+   * A replay that fails twice is skipped (one broken replay must not stall the scan forever),
+   * unless several failed and nothing on the page downloaded — then Showdown itself is down and the run fails, so
+   * the page is read again next time. No new downloads start after `deadline`; `unfinished`
+   * says some were left for the next run.
+   */
+  async function collect(entries, deadline) {
     const known = await store.knownReplayIds(entries.map(e => e.id));
     const todo = entries.filter(e => !known.has(e.id));
-    const rows = await mapLimit(todo, DOWNLOADS_AT_ONCE, async (entry) => {
-      const replay = await showdown.fetchReplay(entry.id); // throws if Showdown is unreachable
-      return replay ? ladderEntries(replay) : [];
+    const fetchOnce = (id) => showdown.fetchReplay(id).then(replay => ({ replay }), error => ({ error }));
+    let unfinished = false;
+    const results = await mapLimit(todo, DOWNLOADS_AT_ONCE, async (entry) => {
+      if (now() >= deadline) { unfinished = true; return null; }
+      let result = await fetchOnce(entry.id);
+      if (result.error) result = await fetchOnce(entry.id);
+      return result;
     });
-    return { downloaded: todo.length, rows: rows.flat() };
+    const tried = results.filter(Boolean);
+    const failed = tried.filter(r => r.error);
+    if (failed.length > 1 && failed.length === tried.length) throw failed[0].error;
+    for (const [i, r] of results.entries()) {
+      if (r?.error) console.warn(`Skipping replay ${todo[i].id}: ${r.error.message}`);
+    }
+    const rows = tried.filter(r => r.replay).flatMap(r => ladderEntries(r.replay));
+    return { downloaded: tried.length - failed.length, skipped: failed.length, rows, unfinished };
   }
 
   return {
     /**
      * One run: scans pages until the scan finishes or the time/page budget runs out.
-     * Returns { pages, downloaded, saved, done } — `done` means the scan reached the newest
+     * Returns { pages, downloaded, skipped, saved, done } — `done` means the scan reached the newest
      * replays the previous scan had covered (call again while it's false).
      */
     async run() {
@@ -52,7 +69,7 @@ export function createLadderCollector({ store, showdown, formatId, now = () => D
       const state = (await store.getState(formatId)) ?? { newest: 0, scan_top: null, scan_cursor: null };
       let top = state.scan_cursor === null ? null : state.scan_top;
       let cursor = state.scan_cursor;
-      const totals = { pages: 0, downloaded: 0, saved: 0, done: false };
+      const totals = { pages: 0, downloaded: 0, skipped: 0, saved: 0, done: false };
 
       while (totals.pages < maxPages && now() < deadline) {
         // "before" is exclusive; asking for cursor + 1 re-reads replays sharing the cursor's
@@ -67,10 +84,13 @@ export function createLadderCollector({ store, showdown, formatId, now = () => D
         top ??= page[0].uploadtime;
 
         const unscanned = page.filter(e => e.uploadtime > state.newest);
-        const { downloaded, rows } = await collect(unscanned.filter(e => (e.rating ?? 0) >= MIN_SEARCH_RATING));
+        const { downloaded, skipped, rows, unfinished } = await collect(unscanned.filter(e => (e.rating ?? 0) >= MIN_SEARCH_RATING), deadline);
         if (rows.length) await store.saveEntries(rows);
         totals.downloaded += downloaded;
+        totals.skipped += skipped;
         totals.saved += rows.length;
+        // Out of time mid-page: keep the place before this page; its saved replays are skipped next time.
+        if (unfinished) break;
 
         cursor = page.at(-1).uploadtime;
         const reachedOldScan = unscanned.length < page.length;
