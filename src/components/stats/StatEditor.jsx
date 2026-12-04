@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import EVSlider from './EVSlider';
 import NatureSlider, { NatureSliderSpacer } from './NatureSlider';
+import EffectNotes from '../EffectNotes';
 import {
   CHAMPIONS, STAT_KEYS, STAT_LABELS, NATURES,
   natureEffect, calcStat, totalEvs, setEv, applyNatureChoice,
 } from '../../domain/stats.js';
+import { statEffects, statMultipliers, applyStatMultiplier } from '../../domain/effects.js';
 
 // Final-stat colour ramp: [stat, rgb] stops, interpolated linearly.
 const COLOR_STOPS = [
@@ -33,10 +35,13 @@ const natureTag = (name) => {
   return plus ? ` (+${STAT_LABELS[plus]} −${STAT_LABELS[minus]})` : '';
 };
 
-function StatRow({ statKey, base, ev, evMax, plus, minus, onEvChange, onNatureChange }) {
+function StatRow({ statKey, base, ev, evMax, plus, minus, multiplier = 1, onEvChange, onNatureChange }) {
   const isPlus = plus === statKey;
   const isMinus = minus === statKey;
-  const finalStat = calcStat(statKey, base, ev, plus, minus);
+  const rawStat = calcStat(statKey, base, ev, plus, minus);
+  // Item/ability multipliers (Choice Scarf, Huge Power, …) apply to the stat shown.
+  const finalStat = applyStatMultiplier(rawStat, multiplier);
+  const boosted = multiplier !== 1 && rawStat > 0;
   const tone = isPlus ? 'text-blue-400' : isMinus ? 'text-red-400' : '';
 
   return (
@@ -50,8 +55,14 @@ function StatRow({ statKey, base, ev, evMax, plus, minus, onEvChange, onNatureCh
       </div>
       <span className="w-5 text-right text-xs text-gray-500 font-mono shrink-0">{ev}</span>
       <span className={`w-10 text-right text-xs font-mono shrink-0 ${tone ? `${tone} font-bold` : 'text-gray-200'}`}>
-        {finalStat || '—'}{isPlus ? '+' : isMinus ? '−' : ''}
+        {(boosted ? rawStat : finalStat) || '—'}{isPlus ? '+' : isMinus ? '−' : ''}
       </span>
+      {boosted && (
+        <span className={`w-9 text-right text-xs font-mono font-bold shrink-0 ${multiplier > 1 ? 'text-amber-300' : 'text-orange-400'}`}
+          title={`${rawStat} × ${multiplier}`}>
+          {finalStat}
+        </span>
+      )}
     </div>
   );
 }
@@ -64,6 +75,8 @@ export default function StatEditor({ slot, onChange }) {
   const { plus = null, minus = null } = effective;
 
   const remaining = CHAMPIONS.MAX_TOTAL_EV - totalEvs(evs);
+  const effects = statEffects(slot);
+  const multipliers = statMultipliers(effects);
 
   function handleNature(key, position) {
     const next = applyNatureChoice({ plus, minus }, key, position);
@@ -88,9 +101,12 @@ export default function StatEditor({ slot, onChange }) {
           ev={evs[key] ?? 0}
           evMax={Math.min(CHAMPIONS.MAX_EV, remaining + (evs[key] ?? 0))}
           plus={plus} minus={minus}
+          multiplier={multipliers[key] ?? 1}
           onEvChange={value => onChange({ evs: setEv(evs, key, value) })}
           onNatureChange={position => handleNature(key, position)} />
       ))}
+
+      <EffectNotes {...effects} className="px-0.5" />
 
       <div className="pt-1 border-t border-gray-700/50 flex items-center gap-2">
         <span className="text-xs text-gray-500 shrink-0">Nature</span>

@@ -88,7 +88,7 @@ export default function SlotPanel() {
         {mode === 'move' && (
           // Keyed by index so search state resets when the picker advances to the next move.
           <MovePicker key={moveIndex} options={learnableMoves} current={slot.moves[moveIndex]}
-            ability={slot.ability || null} onSelect={move => selectMove(moveIndex, move)} />
+            slot={slot} onSelect={move => selectMove(moveIndex, move)} />
         )}
         {mode === 'stats' && (
           <div className="overflow-y-auto flex-1 px-3 pt-3">

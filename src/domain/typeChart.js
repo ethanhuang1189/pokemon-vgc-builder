@@ -42,6 +42,7 @@ export const ABILITY_MOVE_TYPE = Object.freeze({
   'Aerilate': { from: 'Normal', to: 'Flying' },
   'Refrigerate': { from: 'Normal', to: 'Ice' },
   'Galvanize': { from: 'Normal', to: 'Electric' },
+  'Dragonize': { from: 'Normal', to: 'Dragon' },
   'Liquid Voice': { sound: true, to: 'Water' },
   'Normalize': { all: true, to: 'Normal' },
 });

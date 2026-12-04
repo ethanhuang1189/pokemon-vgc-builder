@@ -6,12 +6,15 @@ import StatStack from '../StatStack';
 import { formatAccuracy, formatPower } from '../moveFormat.js';
 import { filterMoves, typesIn } from '../../domain/search.js';
 import { getEffectiveMoveType } from '../../domain/typeChart.js';
+import { boostedPower, powerEffects } from '../../domain/effects.js';
+import EffectNotes from '../EffectNotes';
 import { plural } from '../../domain/ids.js';
 
 const CATEGORIES = ['Physical', 'Special', 'Status'];
 
-function MoveRow({ move, ability, selected, onClick }) {
-  const effType = getEffectiveMoveType(move, ability);
+function MoveRow({ move, slot, selected, onClick }) {
+  const effType = getEffectiveMoveType(move, slot?.ability || null);
+  const boost = boostedPower(move, slot);
   return (
     <PickerRow selected={selected} onClick={onClick} className="gap-1.5 px-3 py-2">
       <span className={`text-[11px] font-semibold shrink-0 w-28 truncate ${selected ? 'text-indigo-300' : 'text-white'}`}>{move.name}</span>
@@ -19,7 +22,9 @@ function MoveRow({ move, ability, selected, onClick }) {
       {effType !== move.type && <TypeBadge type={move.type} size="xs" className="opacity-35" />}
       <CategoryIcon category={move.category} size="xs" />
       <div className="flex gap-px shrink-0">
-        <StatStack label="Power" value={formatPower(move)} />
+        {boost
+          ? <StatStack label={`×${boost.multiplier}`} value={<span className={boost.multiplier > 1 ? 'text-amber-300' : 'text-orange-400'} title={`${move.basePower} × ${boost.multiplier}`}>{boost.power}</span>} />
+          : <StatStack label="Power" value={formatPower(move)} />}
         <StatStack label="Acc" value={formatAccuracy(move.accuracy)} />
         <StatStack label="PP" value={move.pp || '—'} />
       </div>
@@ -28,8 +33,11 @@ function MoveRow({ move, ability, selected, onClick }) {
   );
 }
 
-/** `ability` is the slot's ability, so moves show the type they actually hit with (e.g. Pixilate). */
-export default function MovePicker({ options, current, ability, onSelect }) {
+/**
+ * `slot` supplies the item and ability: moves show the type they actually hit with (e.g. Pixilate)
+ * and their power after always-on boosts (Life Orb, Technician, …).
+ */
+export default function MovePicker({ options, current, slot, onSelect }) {
   const [query, setQuery] = useState('');
   const [type, setType] = useState(null);
   const [category, setCategory] = useState(null);
@@ -37,9 +45,11 @@ export default function MovePicker({ options, current, ability, onSelect }) {
   const moveTypes = useMemo(() => typesIn(options), [options]);
   const filtered = useMemo(() => filterMoves(options, { query, type, category }), [options, query, type, category]);
   const toggle = (setter, value) => setter(prev => (prev === value ? null : value));
+  const effects = useMemo(() => powerEffects(slot), [slot]);
 
   const filters = (
     <>
+      <EffectNotes {...effects} className="px-3 pb-2 shrink-0" />
       <div className="flex items-center gap-1.5 px-3 pb-2 shrink-0">
         {CATEGORIES.map(cat => (
           <Chip key={cat} active={category === cat} onClick={() => toggle(setCategory, cat)}
@@ -62,7 +72,7 @@ export default function MovePicker({ options, current, ability, onSelect }) {
       countLabel={plural(filtered.length, 'move')}
       isEmpty={!filtered.length} emptyText="No moves found">
       {filtered.map(move => (
-        <MoveRow key={move.id} move={move} ability={ability} selected={current?.id === move.id}
+        <MoveRow key={move.id} move={move} slot={slot} selected={current?.id === move.id}
           onClick={() => { onSelect(move); setQuery(''); }} />
       ))}
     </PickerShell>
