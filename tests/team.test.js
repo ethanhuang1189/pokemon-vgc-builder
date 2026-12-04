@@ -58,11 +58,11 @@ describe('serialize / deserialize', () => {
 
   it('sanitizes every field', () => {
     const [slot] = deserializeTeam([{
-      species: 'Rillaboom', item: 'Choice Band', ability: 'Levitate', nature: 'Silly', nickname: 42,
+      species: 'Rillaboom', item: 'Clear Amulet', ability: 'Levitate', nature: 'Silly', nickname: 42,
       moves: ['Fake Out', 'Not A Move', null, 'Grassy Glide', 'Protect'],
       evs: { hp: 252, atk: 252, def: -4, spa: 'x' },
     }], format);
-    assert.equal(slot.item, null); // Choice Band isn't legal
+    assert.equal(slot.item, null); // Clear Amulet isn't legal
     assert.equal(slot.ability, 'Overgrow');
     assert.equal(slot.nature, 'Hardy');
     assert.equal(slot.nickname, '');

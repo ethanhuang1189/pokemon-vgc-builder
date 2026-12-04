@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { replayFixture } from './helpers.js';
 import {
   ladderEntries, coreKeys, groupKey, isBot, summarizeEntries, teamsWithCore, pasteFromSummary,
-  MIN_PLAYER_RATING, MIN_SEARCH_RATING, MIN_PLAYERS, MIN_GAMES, LADDER_PRIOR_GAMES,
+  MIN_PLAYER_RATING, MIN_SEARCH_RATING, MIN_PLAYERS, MIN_GAMES, LADDER_PRIOR_GAMES, LADDER_FORMATS,
 } from '../src/domain/ladder.js';
+import { CURRENT_REGULATION } from '../src/regulations/index.js';
 import { createLadderCollector } from '../server/ladder.js';
 import { readFileSync } from 'node:fs';
 
@@ -133,6 +134,12 @@ describe('summarizeEntries', () => {
 
   it('handles nothing', () => {
     assert.deepEqual(summarizeEntries([]).record, { games: 0, wins: 0, losses: 0, ties: 0, winRate: 0 });
+  });
+});
+
+describe('ladder formats', () => {
+  it('the current regulation has a Showdown ladder to collect from', () => {
+    assert.equal(LADDER_FORMATS[CURRENT_REGULATION.id], 'gen9championsvgc2026regmd');
   });
 });
 

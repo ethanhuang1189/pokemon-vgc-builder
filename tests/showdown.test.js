@@ -102,7 +102,7 @@ describe('importFromShowdown', () => {
   });
 
   it('drops unknown or illegal items, abilities, natures and moves', () => {
-    const slot = importOne(`Salamence @ Choice Band
+    const slot = importOne(`Salamence @ Clear Amulet
 Ability: Levitate
 Silly Nature
 - Not A Move

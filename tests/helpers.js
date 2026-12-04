@@ -16,6 +16,7 @@ export function formatFor(regulation = CURRENT_REGULATION) {
 
 export const regMB = REGULATIONS['M-B'];
 export const regMC = REGULATIONS['M-C'];
+export const regMD = REGULATIONS['M-D'];
 
 /** A slot holding `speciesName` from the format, with optional overrides. */
 export function slotWith(speciesName, overrides = {}, format = formatFor()) {

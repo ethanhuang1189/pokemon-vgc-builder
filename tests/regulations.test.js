@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Dex, regMB, regMC } from './helpers.js';
+import { Dex, regMB, regMC, regMD } from './helpers.js';
 import { defineRegulation, extendRegulation, diffRegulations, LIST_KEYS } from '../src/regulations/extend.js';
 import { REGULATIONS, CURRENT_REGULATION, getRegulation } from '../src/regulations/index.js';
 import { validateRegulation } from '../src/domain/format.js';
@@ -19,6 +19,24 @@ const REG_C_NEW_ITEMS = [
   'Absolite Z', 'Garchompite Z', 'Lucarionite Z', 'Golisopite', 'Baxcalibrite',
 ];
 
+const REG_D_NEW_POKEMON = [
+  'Porygon-Z', 'Grumpig', 'Flygon', 'Zangoose', 'Seviper', 'Kecleon', 'Regirock', 'Regice', 'Registeel',
+  'Latias', 'Latios', 'Heatran', 'Regigigas', 'Cryogonal', 'Cobalion', 'Terrakion', 'Virizion',
+  'Greninja-Bond', 'Regieleki', 'Regidrago', 'Dondozo', 'Tatsugiri', 'Tatsugiri-Droopy', 'Tatsugiri-Stretchy',
+  'Flamigo', 'Grafaiai',
+];
+const REG_D_NEW_MEGAS = [
+  'Heatran-Mega', 'Latias-Mega', 'Latios-Mega', 'Tatsugiri-Curly-Mega', 'Tatsugiri-Droopy-Mega', 'Tatsugiri-Stretchy-Mega',
+];
+const REG_D_NEW_ITEMS = [
+  'Choice Band', 'Choice Specs', 'Assault Vest', 'Weakness Policy', 'Adrenaline Orb', 'Flame Orb', 'Toxic Orb',
+  'Mirror Herb', 'Heatranite', 'Latiasite', 'Latiosite', 'Tatsugirinite',
+];
+const REG_D_NEW_MOVES = [
+  'Mist Ball', 'Luster Purge', 'Conversion', 'Conversion 2', 'Magma Storm', 'Crush Grip', 'Thunder Cage',
+  'Dragon Energy', 'Doodle', 'Order Up',
+];
+
 const base = () => defineRegulation({ id: 'T-1', label: 'Test 1', pokemon: ['Pikachu', 'Raichu'], items: ['Leftovers'] });
 
 describe('regulation data', () => {
@@ -28,8 +46,8 @@ describe('regulation data', () => {
     });
   }
 
-  it('the current regulation is M-C', () => {
-    assert.equal(CURRENT_REGULATION, regMC);
+  it('the current regulation is M-D', () => {
+    assert.equal(CURRENT_REGULATION, regMD);
   });
 
   it('M-C adds exactly the announced Pokémon, megas and items, and removes nothing', () => {
@@ -41,8 +59,31 @@ describe('regulation data', () => {
     for (const key of LIST_KEYS) assert.deepEqual(diff[key].removed, [], `${key} removed`);
   });
 
+  it('M-D adds the 24 announced Pokémon (Tatsugiri in all three forms), 4 megas, 8 items and 4 stones, removing nothing', () => {
+    const diff = diffRegulations(regMC, regMD);
+    assert.deepEqual(new Set(diff.pokemon.added), new Set(REG_D_NEW_POKEMON));
+    assert.deepEqual(new Set(diff.megas.added), new Set(REG_D_NEW_MEGAS));
+    assert.deepEqual(new Set(diff.items.added), new Set(REG_D_NEW_ITEMS));
+    for (const move of REG_D_NEW_MOVES) assert.ok(diff.moves.added.includes(move), move);
+    for (const key of LIST_KEYS) assert.deepEqual(diff[key].removed, [], `${key} removed`);
+  });
+
+  it('M-D carries the December 2026 balance changes; earlier regulations change no moves', () => {
+    assert.deepEqual(Object.keys(regMD.moveChanges).sort(), ['frostbreath', 'metalsound', 'rockslide', 'screech', 'steelwing']);
+    assert.equal(regMD.moveChanges.rockslide.accuracy, 95);
+    assert.equal(regMD.moveChanges.rockslide.secondary.chance, 20);
+    assert.deepEqual(regMC.moveChanges, {});
+    assert.deepEqual(regMB.moveChanges, {});
+  });
+
+  it('M-D keeps M-C\'s learnset additions', () => {
+    for (const [speciesId, moves] of Object.entries(regMC.learnsetAdditions)) {
+      for (const move of moves) assert.ok(regMD.learnsetAdditions[speciesId].includes(move), `${speciesId} ${move}`);
+    }
+  });
+
   it('every legal mega has its stone and base species legal (stones and megas pair up)', () => {
-    for (const regulation of [regMB, regMC]) {
+    for (const regulation of [regMB, regMC, regMD]) {
       const items = new Set(regulation.items.map(toId));
       for (const mega of regulation.megas) {
         assert.ok(items.has(toId(Dex.species.get(mega).requiredItem)), `${regulation.id} ${mega}`);
@@ -63,7 +104,7 @@ describe('getRegulation', () => {
   });
 
   it('throws a helpful error for unknown ids', () => {
-    assert.throws(() => getRegulation('Z-9'), /Unknown regulation "Z-9"\. Known: M-B, M-C/);
+    assert.throws(() => getRegulation('Z-9'), /Unknown regulation "Z-9"\. Known: M-B, M-C, M-D/);
     assert.throws(() => getRegulation(undefined), /Unknown regulation/);
   });
 });
@@ -126,9 +167,24 @@ describe('extendRegulation', () => {
   });
 
   it('chains: a regulation extended from an extension keeps everything', () => {
-    const regD = extendRegulation(regMC, { id: 'M-D', label: 'D', add: { pokemon: ['Mew'] } });
-    assert.equal(regD.pokemon.length, regMC.pokemon.length + 1);
-    assert.deepEqual(regD.learnsetAdditions, regMC.learnsetAdditions);
+    const next = extendRegulation(regMD, { id: 'M-E', label: 'E', add: { pokemon: ['Mew'] } });
+    assert.equal(next.pokemon.length, regMD.pokemon.length + 1);
+    assert.deepEqual(next.learnsetAdditions, regMD.learnsetAdditions);
+    assert.deepEqual(next.moveChanges, regMD.moveChanges);
+  });
+
+  it('merges move changes field by field, keeping the base\'s other changes', () => {
+    const first = extendRegulation(base(), { id: 'T-2', label: 'x', moveChanges: { rockslide: { accuracy: 95, pp: 15 } } });
+    const second = extendRegulation(first, { id: 'T-3', label: 'y', moveChanges: { rockslide: { accuracy: 100 }, surf: { basePower: 95 } } });
+    assert.deepEqual({ ...second.moveChanges.rockslide }, { accuracy: 100, pp: 15 });
+    assert.deepEqual({ ...second.moveChanges.surf }, { basePower: 95 });
+    assert.deepEqual({ ...first.moveChanges.rockslide }, { accuracy: 95, pp: 15 });
+    assert.ok(Object.isFrozen(second.moveChanges.rockslide));
+  });
+
+  it('rejects move changes with unknown fields or keys that are not move ids', () => {
+    assert.throws(() => defineRegulation({ id: 'M', label: 'M', moveChanges: { rockslide: { acc: 95 } } }), /moveChanges.rockslide has unknown field\(s\): acc/);
+    assert.throws(() => defineRegulation({ id: 'M', label: 'M', moveChanges: { 'Rock Slide': { accuracy: 95 } } }), /must be a move id \(e.g. "rockslide"\)/);
   });
 });
 
@@ -163,6 +219,11 @@ describe('validateRegulation edge cases', () => {
       'V: "Charizard-Gmax" is a Dynamax forme; list Charizard instead',
       'V: "Toxtricity-Low-Key-Gmax" is a Dynamax forme; list Toxtricity-Low-Key instead',
     ]);
+  });
+
+  it('reports move changes for moves the dex does not know', () => {
+    const reg = defineRegulation({ id: 'V', label: 'V', pokemon: ['Gengar'], moveChanges: { notamove: { accuracy: 100 } } });
+    assert.deepEqual(validateRegulation(reg, Dex), ['V: moveChanges for unknown move "notamove"']);
   });
 
   it('reports learnset additions for species outside the format', () => {

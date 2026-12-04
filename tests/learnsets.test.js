@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Dex, formatFor, regMC } from './helpers.js';
+import { Dex, formatFor, regMC, regMD } from './helpers.js';
 import { collectLearnset, createLearnsets } from '../src/domain/learnsets.js';
 import { extendRegulation } from '../src/regulations/extend.js';
 import { buildFormat } from '../src/domain/format.js';
@@ -68,6 +68,13 @@ describe('createLearnsets', () => {
     assert.equal((await service.learnableIds(f.getSpecies('Salamence'))).has('spore'), false);
   });
 
+  it('megas also get their base forme\'s additions', async () => {
+    const reg = extendRegulation(regMC, { id: 'T', label: 'T', learnsetAdditions: { salamence: ['spore'] } });
+    const f = buildFormat(reg, Dex);
+    const service = createLearnsets(Dex, f);
+    assert.ok((await service.learnableIds(f.getSpecies('Salamence-Mega'))).has('spore'));
+  });
+
   it('builds a move → learners index covering megas', async () => {
     const index = await learnsets.buildMoveIndex();
     const fakeOut = index.get('fakeout');
@@ -75,5 +82,37 @@ describe('createLearnsets', () => {
     assert.ok(fakeOut.has('incineroar'));
     assert.equal(fakeOut.has('salamence'), false);
     assert.ok(index.get('dragondance').has('salamencemega'));
+  });
+});
+
+describe('Regulation M-D learnsets', () => {
+  const regD = formatFor(regMD);
+  const service = createLearnsets(Dex, regD);
+  const learns = async (species, move) => (await service.learnableIds(regD.getSpecies(species))).has(move);
+
+  it('the new Pokémon learn their signature moves', async () => {
+    const signatures = {
+      Latias: 'mistball', Latios: 'lusterpurge', Heatran: 'magmastorm', Regigigas: 'crushgrip',
+      Regieleki: 'thundercage', Regidrago: 'dragonenergy', Dondozo: 'orderup', 'Porygon-Z': 'conversion',
+    };
+    for (const [species, move] of Object.entries(signatures)) assert.ok(await learns(species, move), `${species} ${move}`);
+  });
+
+  it('applies Champions movepool additions to new Pokémon (Zangoose Fake Out, Porygon-Z Volt Switch)', async () => {
+    assert.ok(await learns('Zangoose', 'fakeout'));
+    assert.ok(await learns('Porygon-Z', 'voltswitch'));
+  });
+
+  it('new megas learn their base forme\'s additions (Mega Latios gets Wish)', async () => {
+    assert.ok(await learns('Latios-Mega', 'wish'));
+    assert.ok(await learns('Tatsugiri-Stretchy-Mega', 'tripleaxel'));
+  });
+
+  it('returning Pokémon pick up the update\'s movepool changes', async () => {
+    for (const species of ['Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon']) {
+      assert.ok(await learns(species, 'playrough'), species);
+    }
+    assert.ok(await learns('Emboar', 'slackoff'));
+    assert.equal((await createLearnsets(Dex, formatFor(regMC)).learnableIds(formatFor(regMC).getSpecies('Emboar'))).has('slackoff'), false);
   });
 });

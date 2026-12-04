@@ -29,7 +29,7 @@ export async function collectLearnset(Dex, speciesId) {
 
 /**
  * Learnset lookups for one format, cached per species. Megas use their base forme's
- * learnset; the regulation's learnsetAdditions are merged in.
+ * learnset and additions; the regulation's learnsetAdditions are merged in.
  */
 export function createLearnsets(Dex, format) {
   const cache = new Map();
@@ -37,7 +37,10 @@ export function createLearnsets(Dex, format) {
   function learnableIds(species) {
     if (!cache.has(species.id)) {
       cache.set(species.id, collectLearnset(Dex, species.learnsetId).then(ids => {
-        for (const extra of format.learnsetAdditions[species.id] ?? []) ids.add(extra);
+        // A mega also gets its base forme's additions (it learns whatever the base learns).
+        const additions = format.learnsetAdditions;
+        const extras = [...(additions[species.id] ?? []), ...(species.isMega ? additions[species.baseSpeciesId] ?? [] : [])];
+        for (const extra of extras) ids.add(extra);
         return ids;
       }));
     }

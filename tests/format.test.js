@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Dex, formatFor, regMB, regMC } from './helpers.js';
+import { Dex, formatFor, regMB, regMC, regMD } from './helpers.js';
 import { buildFormat, megaBaseName, isDynamaxForme } from '../src/domain/format.js';
 import { defineRegulation } from '../src/regulations/extend.js';
 
@@ -165,6 +165,68 @@ describe('buildFormat: items, moves, abilities', () => {
   it('exposes standard abilities for searching', () => {
     assert.ok(format.abilities.some(a => a.name === 'Intimidate'));
     assert.ok(format.abilities.every(a => !a.isNonstandard));
+  });
+});
+
+describe('buildFormat: move changes', () => {
+  const regD = formatFor(regMD);
+
+  it('applies the regulation\'s balance changes to the offered moves', () => {
+    const rockSlide = regD.getMove('Rock Slide');
+    assert.equal(rockSlide.accuracy, 95);
+    assert.equal(rockSlide.secondary.chance, 20);
+    assert.match(rockSlide.shortDesc, /^20% chance/);
+    assert.equal(rockSlide.basePower, 75);
+    assert.equal(rockSlide.type, 'Rock');
+    for (const name of ['Frost Breath', 'Metal Sound', 'Screech', 'Steel Wing']) assert.equal(regD.getMove(name).accuracy, 100, name);
+  });
+
+  it('uses the changed move everywhere: lookups and the move list are the same object', () => {
+    const rockSlide = regD.getMove('rockslide');
+    assert.equal(regD.moves.find(m => m.id === 'rockslide'), rockSlide);
+    assert.ok(Object.isFrozen(rockSlide));
+  });
+
+  it('leaves earlier regulations and the shared dex untouched', () => {
+    assert.equal(format.getMove('Rock Slide').accuracy, 90);
+    assert.equal(format.getMove('Screech').accuracy, 85);
+    assert.equal(Dex.moves.get('rockslide').accuracy, 90);
+    assert.equal(Dex.moves.get('rockslide').secondary.chance, 30);
+  });
+
+  it('returns unchanged moves as the dex objects', () => {
+    assert.equal(regD.getMove('Protect'), Dex.moves.get('protect'));
+  });
+});
+
+describe('buildFormat: Regulation M-D', () => {
+  const regD = formatFor(regMD);
+
+  it('includes the new Pokémon and items, and the new megas with their real stats', () => {
+    for (const name of ['Latios', 'Heatran', 'Regieleki', 'Tatsugiri-Stretchy', 'Greninja-Bond']) assert.ok(regD.getSpecies(name), name);
+    for (const name of ['Choice Band', 'Assault Vest', 'Heatranite']) assert.ok(regD.getItem(name), name);
+    assert.equal(regD.getSpecies('Heatran-Mega').baseStats.spa, Dex.species.get('Heatran-Mega').baseStats.spa);
+    assert.equal(format.getSpecies('Latios'), null);
+  });
+
+  it('turns each Tatsugiri forme into its own mega with Tatsugirinite', () => {
+    for (const forme of ['Tatsugiri', 'Tatsugiri-Droopy', 'Tatsugiri-Stretchy']) {
+      const mega = regD.getMegaFor(regD.getSpecies(forme), 'Tatsugirinite');
+      assert.ok(mega?.isMega, forme);
+      assert.equal(mega.baseSpeciesName, forme);
+    }
+    assert.equal(regD.getMegaFor(regD.getSpecies('Tatsugiri'), 'Tatsugirinite').name, 'Tatsugiri-Curly-Mega');
+  });
+
+  it('pairs the Lati stones with the right Lati', () => {
+    assert.equal(regD.getMegaFor(regD.getSpecies('Latias'), 'Latiasite').name, 'Latias-Mega');
+    assert.equal(regD.getMegaFor(regD.getSpecies('Latias'), 'Latiosite'), null);
+  });
+
+  it('offers the new signature moves', () => {
+    for (const name of ['Mist Ball', 'Luster Purge', 'Magma Storm', 'Crush Grip', 'Thunder Cage', 'Dragon Energy', 'Order Up']) {
+      assert.ok(regD.isLegalMove(regD.getMove(name)), name);
+    }
   });
 });
 

@@ -5,7 +5,10 @@ import { toId } from './ids.js';
 // Shared by the collector (server) and the Top Teams card (browser).
 
 /** Showdown's format id for each regulation the collector follows. */
-export const LADDER_FORMATS = Object.freeze({ 'M-C': 'gen9championsvgc2026regmc' });
+export const LADDER_FORMATS = Object.freeze({
+  'M-C': 'gen9championsvgc2026regmc',
+  'M-D': 'gen9championsvgc2026regmd',
+});
 
 // Players are counted when their own pre-game rating is at least this.
 export const MIN_PLAYER_RATING = 1500;

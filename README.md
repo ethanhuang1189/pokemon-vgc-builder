@@ -1,6 +1,6 @@
 # Pokémon Champions Team Builder
 
-A mobile-first team builder for the Pokémon Champions VGC format (currently **Regulation M-C**).
+A mobile-first team builder for the Pokémon Champions VGC format (currently **Regulation M-D**).
 Pick Pokémon, items, abilities, moves, natures and stat points, check type coverage against the
 usage-stats meta, and export to Pokémon Showdown / PokéPaste. The **Battles** tab tracks your
 Showdown games: sign in, link your Showdown names, and import replays for win rates and matchups.
@@ -102,15 +102,15 @@ Vercel functions. Without the environment variables the Battles tab just says it
 
 ## Adding a regulation
 
-1. Create `src/regulations/regMD.js` listing only what changed:
+1. Create `src/regulations/regME.js` listing only what changed (see `regMD.js` for a full one):
 
    ```js
-   import regMC from './regMC.js';
+   import regMD from './regMD.js';
    import { extendRegulation } from './extend.js';
 
-   export default extendRegulation(regMC, {
-     id: 'M-D',
-     label: 'Regulation M-D (Pokémon Champions)',
+   export default extendRegulation(regMD, {
+     id: 'M-E',
+     label: 'Regulation M-E (Pokémon Champions)',
      add: {
        pokemon: ['Dragonite'],          // exact @pkmn/dex names, one entry per forme
        megas: ['Dragonite-Mega'],       // each mega's stone must also be in items
@@ -118,14 +118,16 @@ Vercel functions. Without the environment variables the Battles tab just says it
        moves: ['Dragon Claw'],
      },
      remove: { items: ['Leek'] },
-     learnsetAdditions: { dragonitemega: ['extremespeed'] }, // optional
+     learnsetAdditions: { dragonite: ['extremespeed'] }, // optional; megas inherit their base's
+     moveChanges: { rockslide: { accuracy: 95 } },        // optional balance changes vs @pkmn/dex
    });
    ```
 
-2. Register it in `src/regulations/index.js` and point `CURRENT_REGULATION` at it.
+2. Register it in `src/regulations/index.js`, point `CURRENT_REGULATION` at it, and add its
+   Showdown ladder format to `LADDER_FORMATS` in `src/domain/ladder.js`.
 3. `npm test` — validates every name against the dex, checks each mega has its stone and base
    species, and catches typos (adding something already legal, removing something that isn't).
-4. `npm run check -- diff M-C` to review the changes, and `npm run check:sprites` (needs network)
+4. `npm run check -- diff M-D` to review the changes, and `npm run check:sprites` (needs network)
    to confirm every new Pokémon and item has art.
 
 Names are Showdown/@pkmn names: `Persian-Alola`, `Toxtricity-Low-Key`, `Indeedee-F`,

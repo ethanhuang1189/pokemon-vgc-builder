@@ -101,6 +101,9 @@ export function validateRegulation(regulation, Dex) {
       errors.push(`${regulation.id}: stone ${item.name} is legal but none of ${megaNames.join('/')} are`);
     }
   }
+  for (const moveId of Object.keys(regulation.moveChanges ?? {})) {
+    if (!Dex.moves.get(moveId).exists) errors.push(`${regulation.id}: moveChanges for unknown move "${moveId}"`);
+  }
   for (const speciesId of Object.keys(regulation.learnsetAdditions)) {
     if (!pokemonIds.has(speciesId) && !megaIds.has(speciesId)) {
       errors.push(`${regulation.id}: learnsetAdditions for unknown species "${speciesId}"`);
@@ -128,10 +131,13 @@ export function buildFormat(regulation, Dex) {
   const items = regulation.items.map(n => itemEntry(Dex.items.get(n))).sort(byName);
   const itemsById = new Map(items.map(i => [i.id, i]));
 
-  // Standard dex moves, plus listed moves @pkmn/dex marks nonstandard (e.g. King's Shield).
+  // Standard dex moves, plus listed moves @pkmn/dex marks nonstandard (e.g. King's Shield),
+  // with the regulation's balance changes applied.
   const legalMoveIds = new Set(regulation.moves.map(toId));
+  const moveChanges = regulation.moveChanges ?? {};
   const moves = [...Dex.moves.all()]
     .filter(m => m.exists && !m.isZ && !m.isMax && (!m.isNonstandard || legalMoveIds.has(m.id)))
+    .map(m => (moveChanges[m.id] ? Object.freeze({ ...m, ...moveChanges[m.id] }) : m))
     .sort(byName);
   const movesById = new Map(moves.map(m => [m.id, m]));
 
