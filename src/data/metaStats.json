@@ -1,6 +1,6 @@
 {
   "label": "Pikalytics · Reg M-D",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "data": [
     {
       "name": "Froslass",
@@ -153,13 +153,13 @@
       "usage": 4.4
     },
     {
-      "name": "Zangoose",
-      "slug": "Zangoose",
+      "name": "Gengar",
+      "slug": "Gengar",
       "usage": 3.9
     },
     {
-      "name": "Gengar",
-      "slug": "Gengar",
+      "name": "Zangoose",
+      "slug": "Zangoose",
       "usage": 3.9
     },
     {
@@ -241,6 +241,11 @@
       "name": "Excadrill",
       "slug": "Excadrill",
       "usage": 2.3
+    },
+    {
+      "name": "Swampert",
+      "slug": "Swampert",
+      "usage": 2.1
     }
   ]
 }
