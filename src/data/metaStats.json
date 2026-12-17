@@ -1,6 +1,6 @@
 {
   "label": "Pikalytics · Reg M-D",
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "data": [
     {
       "name": "Kingambit",
@@ -16,11 +16,6 @@
       "name": "Rillaboom",
       "slug": "Rillaboom",
       "usage": 52.8
-    },
-    {
-      "name": "Latias",
-      "slug": "Latias",
-      "usage": 46.7
     },
     {
       "name": "Sneasler",
@@ -123,6 +118,11 @@
       "usage": 6.2
     },
     {
+      "name": "Latias",
+      "slug": "Latias",
+      "usage": 6
+    },
+    {
       "name": "Dondozo",
       "slug": "Dondozo",
       "usage": 5.8
@@ -193,11 +193,6 @@
       "usage": 2.8
     },
     {
-      "name": "Zangoose",
-      "slug": "Zangoose",
-      "usage": 2.5
-    },
-    {
       "name": "Camerupt",
       "slug": "Camerupt",
       "usage": 2.5
@@ -205,6 +200,11 @@
     {
       "name": "Terrakion",
       "slug": "Terrakion",
+      "usage": 2.5
+    },
+    {
+      "name": "Zangoose",
+      "slug": "Zangoose",
       "usage": 2.5
     },
     {
@@ -241,16 +241,6 @@
       "name": "Arcanine-Hisui",
       "slug": "Arcanine-Hisui",
       "usage": 2.1
-    },
-    {
-      "name": "Flamigo",
-      "slug": "Flamigo",
-      "usage": 1.7
-    },
-    {
-      "name": "Dragapult",
-      "slug": "Dragapult",
-      "usage": 1.7
     }
   ]
 }
