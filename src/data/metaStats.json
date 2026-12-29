@@ -1,36 +1,26 @@
 {
   "label": "Pikalytics · Reg M-D",
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "data": [
-    {
-      "name": "Farigiraf",
-      "slug": "Farigiraf",
-      "usage": 73.1
-    },
-    {
-      "name": "Regidrago",
-      "slug": "Regidrago",
-      "usage": 53.8
-    },
     {
       "name": "Rillaboom",
       "slug": "Rillaboom",
-      "usage": 41.8
+      "usage": 41.1
     },
     {
       "name": "Sneasler",
       "slug": "Sneasler",
-      "usage": 31.4
+      "usage": 31.5
     },
     {
       "name": "Heatran",
       "slug": "Heatran",
-      "usage": 26.3
+      "usage": 25
     },
     {
       "name": "Whimsicott",
       "slug": "Whimsicott",
-      "usage": 21.6
+      "usage": 21.1
     },
     {
       "name": "Incineroar",
@@ -40,32 +30,42 @@
     {
       "name": "Basculegion",
       "slug": "Basculegion",
-      "usage": 18.1
+      "usage": 18.6
+    },
+    {
+      "name": "Regidrago",
+      "slug": "Regidrago",
+      "usage": 17.3
     },
     {
       "name": "Raichu",
       "slug": "Raichu",
-      "usage": 16.6
+      "usage": 16.7
     },
     {
       "name": "Primarina",
       "slug": "Primarina",
-      "usage": 16.5
+      "usage": 16.3
     },
     {
       "name": "Garchomp",
       "slug": "Garchomp",
-      "usage": 15.7
+      "usage": 16.1
     },
     {
-      "name": "Regieleki",
-      "slug": "Regieleki",
-      "usage": 14.6
+      "name": "Farigiraf",
+      "slug": "Farigiraf",
+      "usage": 14.9
     },
     {
       "name": "Kingambit",
       "slug": "Kingambit",
-      "usage": 13.8
+      "usage": 14.2
+    },
+    {
+      "name": "Regieleki",
+      "slug": "Regieleki",
+      "usage": 13.9
     },
     {
       "name": "Indeedee-F",
@@ -73,19 +73,19 @@
       "usage": 13.3
     },
     {
-      "name": "Froslass",
-      "slug": "Froslass",
-      "usage": 12.5
-    },
-    {
       "name": "Charizard",
       "slug": "Charizard",
       "usage": 12.3
     },
     {
+      "name": "Froslass",
+      "slug": "Froslass",
+      "usage": 12.2
+    },
+    {
       "name": "Gholdengo",
       "slug": "Gholdengo",
-      "usage": 10.5
+      "usage": 10.2
     },
     {
       "name": "Staraptor",
@@ -95,12 +95,12 @@
     {
       "name": "Salamence",
       "slug": "Salamence",
-      "usage": 8.9
+      "usage": 9
     },
     {
       "name": "Pelipper",
       "slug": "Pelipper",
-      "usage": 8.8
+      "usage": 8.9
     },
     {
       "name": "Archaludon",
@@ -110,52 +110,52 @@
     {
       "name": "Floette-Eternal",
       "slug": "Floette-Eternal",
-      "usage": 7.9
+      "usage": 8.1
     },
     {
       "name": "Sinistcha",
       "slug": "Sinistcha",
-      "usage": 7.9
-    },
-    {
-      "name": "Dondozo",
-      "slug": "Dondozo",
-      "usage": 7.6
+      "usage": 8
     },
     {
       "name": "Ninetales-Alola",
       "slug": "Ninetales-Alola",
-      "usage": 7.5
+      "usage": 7.4
+    },
+    {
+      "name": "Dondozo",
+      "slug": "Dondozo",
+      "usage": 7.2
     },
     {
       "name": "Tatsugiri",
       "slug": "Tatsugiri",
-      "usage": 7
+      "usage": 6.7
     },
     {
       "name": "Tyranitar",
       "slug": "Tyranitar",
-      "usage": 6.1
+      "usage": 6.2
     },
     {
       "name": "Metagross",
       "slug": "Metagross",
-      "usage": 5.5
+      "usage": 5.6
     },
     {
       "name": "Golisopod",
       "slug": "Golisopod",
-      "usage": 5.3
+      "usage": 5.5
     },
     {
       "name": "Milotic",
       "slug": "Milotic",
-      "usage": 5.1
+      "usage": 5.2
     },
     {
       "name": "Grimmsnarl",
       "slug": "Grimmsnarl",
-      "usage": 4.8
+      "usage": 4.9
     },
     {
       "name": "Gengar",
@@ -163,14 +163,14 @@
       "usage": 4.8
     },
     {
-      "name": "Latias",
-      "slug": "Latias",
+      "name": "Excadrill",
+      "slug": "Excadrill",
       "usage": 4.7
     },
     {
-      "name": "Excadrill",
-      "slug": "Excadrill",
-      "usage": 4.6
+      "name": "Latias",
+      "slug": "Latias",
+      "usage": 4.5
     },
     {
       "name": "Sylveon",
@@ -178,8 +178,8 @@
       "usage": 4.4
     },
     {
-      "name": "Latios",
-      "slug": "Latios",
+      "name": "Glimmora",
+      "slug": "Glimmora",
       "usage": 4.1
     },
     {
@@ -188,14 +188,14 @@
       "usage": 4
     },
     {
-      "name": "Glimmora",
-      "slug": "Glimmora",
-      "usage": 4
+      "name": "Latios",
+      "slug": "Latios",
+      "usage": 3.9
     },
     {
       "name": "Gardevoir",
       "slug": "Gardevoir",
-      "usage": 3.5
+      "usage": 3.6
     },
     {
       "name": "Camerupt",
@@ -203,14 +203,24 @@
       "usage": 3.4
     },
     {
-      "name": "Zangoose",
-      "slug": "Zangoose",
-      "usage": 3.3
-    },
-    {
       "name": "Talonflame",
       "slug": "Talonflame",
-      "usage": 3
+      "usage": 3.1
+    },
+    {
+      "name": "Volcarona",
+      "slug": "Volcarona",
+      "usage": 3.1
+    },
+    {
+      "name": "Dragonite",
+      "slug": "Dragonite",
+      "usage": 3.1
+    },
+    {
+      "name": "Zangoose",
+      "slug": "Zangoose",
+      "usage": 3.1
     },
     {
       "name": "Venusaur",
@@ -218,28 +228,18 @@
       "usage": 3
     },
     {
-      "name": "Dragonite",
-      "slug": "Dragonite",
-      "usage": 3
-    },
-    {
-      "name": "Volcarona",
-      "slug": "Volcarona",
+      "name": "Dragapult",
+      "slug": "Dragapult",
       "usage": 2.9
     },
     {
-      "name": "Terrakion",
-      "slug": "Terrakion",
+      "name": "Torkoal",
+      "slug": "Torkoal",
       "usage": 2.8
     },
     {
       "name": "Delphox",
       "slug": "Delphox",
-      "usage": 2.7
-    },
-    {
-      "name": "Torkoal",
-      "slug": "Torkoal",
       "usage": 2.7
     }
   ]
